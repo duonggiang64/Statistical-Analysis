@@ -1,0 +1,27 @@
+---
+title: "ANOVA"
+output: html_document
+date: "2024-10-27"
+---
+```{r}
+library(readxl)
+library(tidyverse)
+data <- read_excel('C:/Users/hacke/OneDrive/Desktop/Publication/Book2.xlsx')
+data <- data.frame(data)
+```
+
+```{r}
+salary.lm <- lm(USD ~ Mismatch, data = data)
+summary(salary.lm)
+salary.av <- aov(salary.lm)
+summary(salary.av)
+```
+```{r}
+tukey.test <- TukeyHSD(salary.av)
+```
+
+
+```{r}
+TukeyHSD(salary.av, conf.level=.95) 
+```
+

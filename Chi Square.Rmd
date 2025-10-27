@@ -1,0 +1,116 @@
+---
+title: "Chi-square"
+output: html_document
+date: "2025-04-13"
+---
+```{r}
+library(readxl)
+library(tidyverse)
+```
+
+
+```{r}
+data <- read_excel('C:/Users/hacke/OneDrive/Desktop/Book2.xlsx')
+data_subset <- data[, c("Gender", "Major", "Foreign language", "Degree", "Location","Mismatch type")]
+
+```
+
+```{r}
+# Chi-square test between gender and mismatch_type
+table_gender <- table(data_subset$Gender, data_subset$`Mismatch type`)
+table_gender = chisq.test(table_gender)
+table_gender
+
+```
+
+
+```{r}
+# Chi-square test between Location and mismatch_type
+table_location <- table(data_subset$Location, data_subset$`Mismatch type`)
+table_location = chisq.test(table_location)
+table_location
+```
+```{r}
+# Chi-square test between Major and mismatch_type
+table_major <- table(data_subset$Major, data_subset$`Mismatch type`)
+table_major = chisq.test(table_major)
+table_major
+```
+```{r}
+# Chi-square test between Foreign languages and mismatch_type
+table_FL <- table(data_subset$`Foreign language`, data_subset$`Mismatch type`)
+table_FL = chisq.test(table_FL)
+table_FL
+```
+```{r}
+# Chi-square test between Grades and mismatch_type
+table_grades <- table(data_subset$`Degree`, data_subset$`Mismatch type`)
+table_grades = chisq.test(table_grades)
+table_grades
+```
+```{r}
+# List of independent variables
+independent_vars <- c("Gender", "Location", "Degree", "Major", "Foreign language")
+
+# Create empty list to store results
+results <- list()
+
+# Loop through each variable and run Chi-square test
+for (var in independent_vars) {
+  tbl <- table(data_subset[[var]], data_subset$`Mismatch type`)
+  test_result <- chisq.test(tbl)
+  
+  # Save results in a list
+  results[[var]] <- c(
+    Variable = var,
+    X2 = round(test_result$statistic, 3),
+    df = test_result$parameter,
+    p_value = round(test_result$p.value, 4)
+  )
+}
+
+# Convert list to dataframe
+chi_sq_df <- do.call(rbind, results)
+chi_sq_df <- as.data.frame(chi_sq_df)
+
+# Set column names
+colnames(chi_sq_df) <- c("Independent Variable", "X²", "df", "p-value")
+
+# View the dataframe
+print(chi_sq_df)
+```
+```{r}
+# Create contingency table 
+cont_tbl_major <-table(data$`Mismatch type`, data$Major)
+print(cont_tbl_major)
+# Perform chi-square test of independence 
+chi2_result <- chisq.test(cont_tbl_major)
+print(chi2_result)
+
+chi2_result$stdres
+fisher.test(cont_tbl_major, simulate.p.value = TRUE)
+install.packages("lsr")
+library(lsr)
+# Example with vectors
+cramersV(data$`Mismatch type`, data$Major)
+
+# 'vcd' 
+install.packages("vcd")
+library(vcd)
+assocstats(cont_tbl_major)$cramer
+
+# Visualisation
+mosaicplot(cont_tbl_major, shade = TRUE, main = "Class vs Major", las = 1  )
+```
+```{r}
+# Install the package if not already installed
+install.packages("writexl")
+
+# Load the library
+library(writexl)
+
+# Export standardized residuals to Excel
+write_xlsx(as.data.frame(chi2_result$stdres), "standardized_residuals.xlsx")
+
+```
+

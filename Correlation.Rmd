@@ -1,0 +1,160 @@
+---
+title: "Correlation"
+output: html_document
+date: "2024-04-15"
+---
+
+```{r}
+install.packages("tidyverse")
+install.packages("readxl")
+library(readxl)
+library(tidyverse)
+data <- read_excel('C:/Users/hacke/OneDrive/Desktop/Book2.xlsx')
+data <- data.frame(data)
+
+```
+```{r}
+
+model <- aov(Salary ~ Gender + Major + Foreign.language + Grade + Location + Mismatch.type, data = data)
+summary(model)
+
+
+```
+```{r}
+install.packages("stargazer")
+library(stargazer)
+stargazer(model)
+```
+```{r}
+library(readxl)
+data1 <- read_excel('C:/Users/hacke/Downloads/Book1.xlsx' )
+data1 <- data.frame(data1)
+
+# Load the nnet package for multinomial logistic regression
+library(nnet)
+
+# Assuming "Female" is the reference category for Gender
+
+# Relevel the Mismatch.type variable with "No mismatch" as the reference level
+data1$Mismatch.type <- factor(data1$Mismatch.type)
+data1$Mismatch.type <- relevel(data1$Mismatch.type, ref = "No mismatch")
+data1$Foreign.language <- factor(data1$Foreign.language)
+data1$Foreign.language <- relevel(data1$Foreign.language, ref = "Yes")
+
+# Fit multinomial logistic regression model with the updated reference level
+model1 <- multinom(Mismatch.type ~ Gender + Major + Foreign.language + Grade + Location, data = data1)
+
+# Print summary of the model
+summary(model1)
+stargazer(model1)
+
+library(sjmisc)
+library(sjPlot)
+library(nnet)
+
+tab_model(model1)
+
+
+```
+
+```{r}
+# load the MASS package
+library(MASS)	 
+# Create a data frame from the main data set.
+stu_data = data.frame(data1$Gender,data1$Mismatch.type)
+ 
+# Create a contingency table with the needed variables.           
+stu_data = table(data1$Gender,data1$Mismatch.type) 
+                 
+# applying chisq.test() function
+chisq <- chisq.test(stu_data)
+print(chisq.test(stu_data))
+round(chisq$residuals, 3)
+contrib <- 100*chisq$residuals^2/chisq$statistic
+round(contrib, 3)
+
+
+stu_data1 = data.frame(data1$Major,data1$Mismatch.type)
+stu_data1 = table(data1$Major,data1$Mismatch.type) 
+chisq1 <- chisq.test(stu_data1)
+round(chisq1$residuals, 3)
+contrib1 <- 100*chisq1$residuals^2/chisq1$statistic
+round(contrib1, 3)
+corrplot(contrib1, is.cor = FALSE)
+
+stu_data2 = data.frame(data1$Foreign.language,data1$Mismatch.type)
+stu_data2 = table(data1$Foreign.language,data1$Mismatch.type) print(chisq.test(stu_data2))
+
+stu_data3 = data.frame(data1$Grade,data1$Mismatch.type)
+stu_data3 = table(data1$Grade,data1$Mismatch.type) print(chisq.test(stu_data3))
+
+stu_data4 = data.frame(data1$Location,data1$Mismatch.type)
+stu_data4 = table(data1$Location,data1$Mismatch.type) 
+
+print(chisq.test(stu_data4))
+
+```
+```{r}
+# Draw contribution matrix of Gender
+# Create a data frame from the main data set.
+stu_data = data.frame(data1$Gender, data1$Mismatch.type)
+ 
+# Create a contingency table with the needed variables.           
+stu_data = table(data1$Gender, data1$Mismatch.type) 
+                 
+# applying chisq.test() function
+chisq <- chisq.test(stu_data)
+round(chisq$residuals, 3)
+contrib <- 100*chisq$residuals^2/chisq$statistic
+round(contrib, 3)
+corrplot(contrib, is.cor = FALSE)
+```
+
+
+```{r}
+# Draw contribution matrix of Major 
+library(ggplot2)
+stu_data1 = data.frame(data1$Mismatch.type,data1$Major)
+stu_data1 = table(data1$Mismatch.type, data1$Major) 
+chisq1 <- chisq.test(stu_data1)
+round(chisq1$residuals, 3)
+contrib1 <- 100*chisq1$residuals^2/chisq1$statistic
+round(contrib1, 3)
+a = corrplot(contrib1, is.cor = FALSE)
+```
+```{r}
+library(readxl)
+data1 <- read_excel('C:/Users/hacke/Downloads/Book1.xlsx' )
+data1 <- data.frame(data1)
+# Convert categorical variables to factors
+data1$Gender <- as.factor(data1$Gender)
+data1$Major <- as.factor(data1$Major)
+data1$Foreign.language <- as.factor(data1$Foreign.language)
+data1$Location <- as.factor(data1$Location)
+data1$Mismatch.type <- as.factor(data1$Mismatch.type)
+# Run regression model
+library(tidyverse)
+model <- lm(Salary ~ Gender + Major + Foreign.language + Location + Grade + Mismatch.type, data = data1)
+anova(model1)
+
+# Specify reference categories for factors
+data1$Gender <- relevel(data1$Gender, ref = "Female")  # Assuming "Female" is the reference category for Gender
+data1$Major <- relevel(data1$Major, ref = "Accounting & Audit")  # Assuming "Accounting & Audit" is the reference category for Major
+data1$Foreign.language <- relevel(data1$Foreign.language, ref = "Yes")  # Assuming "No" is the reference category for Foreign.language
+data1$Location <- relevel(data1$Location, ref = "Ha Noi city")
+data1$Mismatch.type <- relevel(data1$Mismatch.type, ref = "No mismatch")
+model2 <- lm(Salary ~ Gender + Major + Foreign.language + Location + Grade + Mismatch.type, data = data1)
+anova(model2)
+
+# Summarize the model
+summary(model2)
+stargazer(model2, type = "text")
+```
+
+```{r}
+data = data.frame(data1$Gender, data1$Mismatch.type)
+data = table(data1$Gender, data1$Mismatch.type)
+result <- chisq.test(data)
+print(result)
+```
+
